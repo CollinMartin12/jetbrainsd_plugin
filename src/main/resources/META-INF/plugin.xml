@@ -1,15 +1,30 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
     <id>com.github.collinmartin12.jetbrainsdplugin</id>
-    <name>jetbrainsd_plugin</name>
+    <name>StackSearch — Error Inspector</name>
     <vendor>collinmartin12</vendor>
 
+    <!-- PyCharm (Community and Professional) platform base -->
     <depends>com.intellij.modules.platform</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="com.github.collinmartin12.jetbrainsdplugin.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="com.github.collinmartin12.jetbrainsdplugin.startup.MyProjectActivity" />
+
+        <!-- Tool window docked at the bottom of the IDE -->
+        <toolWindow
+            factoryClass="com.github.collinmartin12.jetbrainsdplugin.toolWindow.MyToolWindowFactory"
+            id="StackSearch"
+            anchor="bottom"
+            icon="AllIcons.General.Web"/>
+
+        <!-- Watches the Run/Debug console for Python (and other) runtime exceptions -->
+        <consoleFilterProvider
+            implementation="com.github.collinmartin12.jetbrainsdplugin.console.ErrorConsoleFilterProvider"/>
+
+        <!-- Project-scoped service that holds the current error state -->
+        <projectService
+            serviceImplementation="com.github.collinmartin12.jetbrainsdplugin.services.MyProjectService"/>
+
     </extensions>
 </idea-plugin>

@@ -1,17 +1,37 @@
 package com.github.collinmartin12.jetbrainsdplugin.services
 
+import com.github.collinmartin12.jetbrainsdplugin.model.ErrorInfo
+import com.github.collinmartin12.jetbrainsdplugin.model.StackOverflowResult
 import com.intellij.openapi.components.Service
-import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
-import com.github.collinmartin12.jetbrainsdplugin.MyBundle
 
+/**
+ * Project-level service that holds the current detected error and its
+ * corresponding Stack Overflow search results. The tool window listens
+ * for changes via [addChangeListener] and refreshes its UI when called.
+ */
 @Service(Service.Level.PROJECT)
-class MyProjectService(project: Project) {
+class MyProjectService(val project: Project) {
 
-    init {
-        thisLogger().info(MyBundle.message("projectService", project.name))
-        thisLogger().warn("Don't forget to remove all non-needed sample code files with their corresponding registration entries in `plugin.xml`.")
+    private var currentError: ErrorInfo? = null
+    private var searchResults: List<StackOverflowResult> = emptyList()
+    private val listeners = mutableListOf<() -> Unit>()
+
+    fun setError(error: ErrorInfo, results: List<StackOverflowResult>) {
+        currentError = error
+        searchResults = results
+        listeners.forEach { it() }
     }
 
-    fun getRandomNumber() = (1..100).random()
+    fun getCurrentError(): ErrorInfo? = currentError
+
+    fun getSearchResults(): List<StackOverflowResult> = searchResults
+
+    fun addChangeListener(listener: () -> Unit) {
+        listeners.add(listener)
+    }
+
+    fun removeChangeListener(listener: () -> Unit) {
+        listeners.remove(listener)
+    }
 }
